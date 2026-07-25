@@ -1,74 +1,89 @@
 import { useEffect, useState } from "react"
-import { NavLink, Link } from "react-router-dom"
+import { NavLink, Link, useSearchParams } from "react-router-dom"
 import { AppRoute } from "@/enums"
 import SearchIcon from "@/admin-panel/icons/SearchIcon"
 import { SelectDropdown } from "@/admin-panel/components/SelectDropdown"
-import { FILTER_BY_COLLECTION } from "@/admin-panel/constants/filterByDate"
-import { FILTER_BY_CATEGORY } from "@/admin-panel/constants/filterByDate"
+import { Pagination } from "@/features/products/Pagination"
+import { getQueryParams, setQueryParams } from '@/utils/urlParams';
+import { FILTER_BY_COLLECTION, FILTER_BY_CATEGORY } from "@/admin-panel/constants/filterByDate"
 import { getDraftService } from "@/admin-panel/services/DraftsServices"
 import { AdminProductCard } from "@/admin-panel/features/products/AdminProductCard" 
-import { searchQueryService } from "@/admin-panel/services/searchFilterService"
-import { useCatalogStore } from "@/store"
+
+import { CloseBtnX } from "@/components/ui/CloseBtnX"
+
+interface PaginationData {
+  number: number;
+  size: number;
+  totalElements: number;
+  totalPages: number;
+}
 
 export const DraftsPage = () => {
-
     const [category, setCategory] = useState("")
     const [collection, setCollection] = useState("")
     const [searchQuery, setSearchQuery] = useState("");
-    const [searchedProducts, setSearchedProducts] = useState([]);
+    const [currentPage, setCurrentPage] = useState(0);
+    const [pagination, setPagination] = useState<PaginationData>({
+        number: 0,
+        size: 12,
+        totalElements: 0,
+        totalPages: 0
+    });
     const [drafts, setDrafts] = useState([]);
     const [isLoading, setIsLoading] = useState(false);
-    const currentPage = useCatalogStore((state) => state.page)
+    const [searchParams, setSearchParams] = useSearchParams();
+
+    const hasActiveFilters = Boolean(searchQuery || category || collection);
+
+    const resetFilters = () => {
+        setSearchQuery("");
+        setCategory("");
+        setCollection("");
+        setCurrentPage(0);
+        setSearchParams(setQueryParams({ ...getQueryParams(searchParams), page: 1 }));
+    };
+
+    const handlePageChange = (clickedPage: number) => {
+        const backendPage = clickedPage - 1;
+        setCurrentPage(backendPage);
+        setSearchParams(
+            setQueryParams({
+                ...getQueryParams(searchParams),
+                page: clickedPage,
+            }),
+        );
+    };
 
     useEffect(() => {
-        const fetchDrafts = async () => {
+        setCurrentPage(0);
+    }, [searchQuery, category, collection]);
+
+    useEffect(() => {
+        setIsLoading(true); 
+
+        const timerId = setTimeout(async () => {
             try {
-                setIsLoading(true);
-                const data = await getDraftService(0, 12);
-                setDrafts(data.content);
+                const data = await getDraftService({
+                    page: currentPage,
+                    pageSize: 12,
+                    query: searchQuery,
+                    categories: category ? [category] : [],
+                    collections: collection ? [collection] : [],
+                });
+
+                setDrafts(data?.content || []);
+                setPagination(data?.page ?? { number: 0, size: 12, totalElements: 0, totalPages: 0 });
             } catch (error) {
                 console.error("Помилка завантаження чернеток", error);
-            } finally {
-                setIsLoading(false);
-            }
-        }
-        fetchDrafts();
-    }, [])
-
-    useEffect(() => {
-        const timerId = setTimeout(async () => {
-            if (searchQuery.length === 0 && !category && !collection) {
-                setSearchedProducts([]);
-                return;
-            }
-            
-            try {
-                setIsLoading(true);
-                const data = await searchQueryService(
-                    searchQuery,
-                    12,
-                    currentPage > 0 ? currentPage - 1 : 0, 
-                    category ? [category] : [],     
-                    collection ? [collection] : []  
-                );
-                console.log("Результат пошуку:", data?.content);
-                setSearchedProducts(data?.content || []); 
-            } catch (error) {
-                console.error("Помилка пошуку", error);
+                setDrafts([]);
+                setPagination({ number: 0, size: 12, totalElements: 0, totalPages: 0 });
             } finally {
                 setIsLoading(false);
             }
         }, 500);
-    
+
         return () => clearTimeout(timerId);
     }, [searchQuery, category, collection, currentPage]);
-
-
-    const baseProducts = (searchQuery.trim().length >= 1 || category || collection) 
-        ? searchedProducts 
-        : drafts;
-
-    const draftsToDisplay = baseProducts.filter((item: any) => item.status === "DRAFT");
 
     return (
         <div className="pl-5 pr-15">
@@ -106,7 +121,16 @@ export const DraftsPage = () => {
                         value={searchQuery}
                     />
                 </div>
-                <div className="flex flex-2 gap-5">
+                <div className="flex flex-2 gap-5 items-center">
+                    {hasActiveFilters && (
+                        <button 
+                            className="flex items-center border-1  px-5 py-2.5 gap-1.5 whitespace-nowrap cursor-pointer"
+                            onClick={resetFilters}
+                        >
+                            <div><CloseBtnX/></div>
+                            <div>Скинути фільтри</div>
+                        </button>
+                    )}
                     <div className="w-full">
                         <SelectDropdown
                             value={category}
@@ -127,13 +151,12 @@ export const DraftsPage = () => {
             </div>
 
             <div className="grid grid-cols-3 gap-15 pb-14">
-                {/* Спочатку перевіряємо, чи йде завантаження */}
                 {isLoading ? (
                     <div className="col-span-3 text-center py-20 text-xl text-[#727272]">
-                         Завантаження...
+                         Завантаження... ⏳
                     </div>
-                ) : draftsToDisplay.length > 0 ? (
-                    draftsToDisplay.map((item: any) => (
+                ) : drafts.length > 0 ? (
+                    drafts.map((item: any) => (
                         <AdminProductCard
                             key={item.id}
                             product={item}
@@ -144,10 +167,16 @@ export const DraftsPage = () => {
                     ))
                 ) : (
                     <div className="col-span-3 text-center py-20 text-xl text-[#727272]">
-                         За вашим запитом нічого не знайдено 
+                         За вашим запитом чернеток не знайдено 
                     </div>
                 )}
             </div>
+
+            <Pagination
+                totalPages={pagination.totalPages}
+                currentPage={currentPage + 1}
+                onChange={handlePageChange}
+            />
         </div>
     )
 }

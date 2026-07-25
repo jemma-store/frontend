@@ -1,14 +1,22 @@
-import axiosInstance from "@/api/axiosInstance"
+import axiosInstance from "@/api/axiosInstance";
 import { ProductPayload } from "@/utils/prepareProductPayload";
 
-export const getDraftService = async (page : number, pageSize : number) => {
+export interface GetDraftsParams {
+    page: number;
+    pageSize: number;
+    query?: string;
+    categories?: string[];
+    collections?: string[];
+}
+
+export const getDraftService = async (params: GetDraftsParams) => {
     try {
         const response = await axiosInstance.get("/api/admin/products/drafts", {
-            params : {
-                page : page,
-                pageSize : pageSize,
-            }
-        }) 
+            params: params,
+            paramsSerializer: {
+                indexes: null,
+            },
+        });
         return response.data;
     } catch (error) {
         console.error(error);
@@ -19,9 +27,9 @@ export const getDraftService = async (page : number, pageSize : number) => {
 export const saveAsDraftService = async (id: number, payload: ProductPayload) => {
     try {
         const response = await axiosInstance.put(`/api/admin/products/${id}`, payload);
-        return response.data
+        return response.data;
     } catch (error) {
-        console.log("Не вдалося зберегти чернетку : ",error)
+        console.log("Не вдалося зберегти чернетку : ", error);
         throw error;
     }
 }

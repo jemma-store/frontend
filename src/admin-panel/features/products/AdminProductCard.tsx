@@ -1,6 +1,5 @@
 import { useState} from "react";
 import { useNavigate } from "react-router-dom";
-// import InfoIcon from "@/admin-panel/icons/InfoIcon";
 import VerticalBreadCrumble from "@/admin-panel/icons/VerticalBreadCrumble";
 import { IProductItem } from "@/types/product";
 // import { deleteProductByIdService } from "@/admin-panel/services/productService";

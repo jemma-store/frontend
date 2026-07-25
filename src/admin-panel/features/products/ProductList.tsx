@@ -11,16 +11,15 @@ interface ProductListProps {
     category : string
     collection : string
     modalIsOpen : boolean;
+    isSearching : boolean;
     onDeleteRequest : (product: IProductItem) => void;
 }
 
-export const ProductList = ({filteredProducts, searchQuery, category, collection, modalIsOpen, onDeleteRequest} : ProductListProps) => {
+export const ProductList = ({filteredProducts, searchQuery, category, collection, modalIsOpen, isSearching, onDeleteRequest} : ProductListProps) => {
 
     const {products, loading} = useProductStore()
     const currentPage = useCatalogStore((state) => state.page);
     const setPage = useCatalogStore((state) => state.setPage);
-
-    console.log(products)
 
     useEffect(() => {
         const controller = new AbortController();
@@ -28,11 +27,13 @@ export const ProductList = ({filteredProducts, searchQuery, category, collection
         return () => controller.abort();
     }, [currentPage]);
 
-    if (loading) return <div className="text-center py-20 text-xl text-[#727272]">Завантажання... 🔄</div>
+    const isFilterMode = searchQuery.trim().length >= 1 || Boolean(category) || Boolean(collection);
 
-    const productToDisplay = searchQuery.trim().length >= 1 || category || collection 
-    ? filteredProducts 
-    : products.content;
+    if (loading || (isFilterMode && isSearching)) {
+        return <div className="text-center py-20 text-xl text-[#727272]">Завантажання... 🔄</div>
+    }
+
+    const productToDisplay = isFilterMode ? filteredProducts : products.content;
 
     if(productToDisplay.length === 0) {
         return (

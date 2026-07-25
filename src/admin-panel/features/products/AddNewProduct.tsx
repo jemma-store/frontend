@@ -168,7 +168,7 @@ export const AddNewProduct = ({disabled} : AddNewProductProps) => {
                                 : "text-white bg-button cursor-pointer"} 
                                 border py-2.5 w-[204px]`}
                         >
-                            {isLoading ? "Завантаження..." : "Додати товар"}
+                            {isLoading ? "Завантаження... ⏳" : "Додати товар"}
                         </button>
                     </div>
                     <button className={`${disabled 

@@ -6,27 +6,22 @@ import { AppRoute } from "@/enums"
 import { Link, NavLink } from "react-router-dom"
 import { useState, useEffect } from "react"
 import { searchQueryService } from "@/admin-panel/services/searchFilterService"
-// import { availableQuantityProducts } from "@/admin-panel/services/dashBoardStatsService"
 import { ConfirmationModal } from "@/components/ConfirmationModal";
 import { IProductItem } from "@/types/product"
 import { deleteProductByIdService } from "@/admin-panel/services/productService"
 import { CloseBtnX } from "@/components/ui/CloseBtnX"
 import { useCatalogStore } from "@/store"
+import { useProductStore } from "@/store"
 
 export const ProductsPage = () => {
     const [category, setCategory] = useState("")
     const [collection, setCollection] = useState("")
     const [searchQuery, setSearchQuery] = useState("");
     const [searchedProducts, setSearchedProducts] = useState([]);
+    const [isSearching, setIsSearching] = useState(false); 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [productToDelete, setProductToDelete] = useState<IProductItem | null>(null);
     const currentPage = useCatalogStore((item) => item.page)
-    // const [quantity, setQuantity] = useState<number | null>(null);
-    // const [isHovered, setIsHovered] = useState(false);
-
-    // const handleMouseEnter = async () => {
-    //     const fetchService = availableQuantityProducts(id);
-    // }
 
     const openDeleteModal = (product : IProductItem) => {
         setProductToDelete(product);
@@ -39,38 +34,55 @@ export const ProductsPage = () => {
     }
 
     const handleConfirmDelete = async () => {
-        if(productToDelete) {
-            try{
-                await deleteProductByIdService(productToDelete.id);
-                console.log("deleting: ", productToDelete.id);
-                setIsModalOpen(false);
-                setProductToDelete(null);
+    if(productToDelete) {
+        try{
+            await deleteProductByIdService(productToDelete.id);
+            console.log("deleting: ", productToDelete.id);
 
-            } catch (error){
-                console.error(error);
-            }
+            setSearchedProducts((prev) => prev.filter((p: any) => p.id !== productToDelete.id));
+
+            const controller = new AbortController();
+            await useProductStore.getState().fetchProducts(controller.signal);
+
+            setIsModalOpen(false);
+            setProductToDelete(null);
+
+        } catch (error){
+            console.error(error);
         }
     }
+}
     
     useEffect(() => {
-        const timerId = setTimeout(async () => {
         if (searchQuery.length === 0 && !category && !collection) {
             setSearchedProducts([]);
+            setIsSearching(false);
             return;
         }
-        const data = await searchQueryService(
-            searchQuery,
-            12,
-            currentPage > 0 ? currentPage -1 : 0,
-            category ? [category] : [],     
-            collection ? [collection] : []  
-        );
-        
-        setSearchedProducts(data?.content || []); 
-    }, 500);
 
-    return () => clearTimeout(timerId);
-}, [searchQuery, category, collection]);
+        setIsSearching(true); 
+
+        const timerId = setTimeout(async () => {
+            try {
+                const data = await searchQueryService(
+                    searchQuery,
+                    12,
+                    currentPage > 0 ? currentPage - 1 : 0,
+                    category ? [category] : [],
+                    collection ? [collection] : []
+                );
+
+                setSearchedProducts(data?.content || []);
+            } catch (error) {
+                console.error(error);
+                setSearchedProducts([]);
+            } finally {
+                setIsSearching(false);
+            }
+        }, 500);
+
+        return () => clearTimeout(timerId);
+    }, [searchQuery, category, collection]);
 
     return (
     <div className="pl-5 pr-15">
@@ -143,6 +155,7 @@ export const ProductsPage = () => {
                 collection={collection}
                 modalIsOpen={isModalOpen}
                 onDeleteRequest={openDeleteModal}
+                isSearching={isSearching}
             />
         </div>
         {isModalOpen && (
