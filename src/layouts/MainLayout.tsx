@@ -30,8 +30,8 @@ import { ScrollToTop } from '@/utils/scrollToTop';
 
 export const Layout = () => {
 
-  const accessToken = useAuthStore((state) => state.accessToken);
-  const logout = useAuthStore((state) => state.logout);
+  const setAuthenticated = useAuthStore((state) => state.setAuthenticated);
+  const clearSession = useAuthStore((state) => state.clearSession);
   const setUser = useUserStore((state) => state.setUser);
   const location = useLocation();
   const isAdminPage = location.pathname.startsWith("/admin");
@@ -110,7 +110,7 @@ export const Layout = () => {
         setTotalPages(products.page.totalPages);
       } catch (err) {
         console.error('Критична помилка ініціалізації:', err);
-        logout(); 
+        clearSession();
       } finally {
         setLoading(false);
       }
@@ -118,18 +118,16 @@ export const Layout = () => {
 
     initializeApp();
 
-  }, [accessToken]); 
+  }, []);
 
   const initUser = async () => {
-    if (!accessToken) return null;
     try {
-      const user = await getUserProfile(); 
-      setUser(user)
+      const user = await getUserProfile();
+      setUser(user);
+      setAuthenticated();
       return user;
-      
-    } catch (err) {
-      console.error('Сесія застаріла або невірна:', err);
-      logout(); 
+    } catch {
+      clearSession();
       return null;
     }
   };

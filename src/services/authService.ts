@@ -2,36 +2,42 @@ import axios from 'axios';
 
 import { submitForm } from '../api/formService';
 import { request } from '@/api/requestService';
+import axiosInstance from '@/api/axiosInstance';
 import { useAuthStore } from '@/store/useAuthStore';
-import { localStorageService } from '../api/localStorageService';
-import { ApiEndpoint, HttpMethod, LocalStorage } from '@/enums';
+import { useUserStore } from '@/store/useUserStore';
+import { ApiEndpoint, HttpMethod } from '@/enums';
+import { getCsrfHeader } from '@/utils/csrf';
 import { RegisterRequest, RegisterResponse, VerifyResponse, VerifyRequest, LoginResponse, LoginRequest, IUserItem } from '@/types/';
 
-const refreshAccessToken = async (): Promise<string | null> => {
-  const refreshToken = localStorageService.getItem(LocalStorage.REFRESH_TOKEN_KEY);
-  if (!refreshToken) return null;
-
+const refreshAccessToken = async (): Promise<boolean> => {
   try {
-    const response = await axios({
+    await axios({
       method: 'post',
-      url: `${import.meta.env.VITE_API_URL}/api/auth/refresh`,
-      data: { refreshToken },
+      url: `${import.meta.env.VITE_API_URL}${ApiEndpoint.REFRESH}`,
+      data: {},
+      withCredentials: true,
       headers: {
         'Content-Type': 'application/json',
-        'ngrok-skip-browser-warning': 'true'
-      }
+        'ngrok-skip-browser-warning': 'true',
+        ...getCsrfHeader(),
+      },
     });
 
-    const { accessToken, refreshToken: newRefreshToken } = response.data;
-
-    if (accessToken) {
-      useAuthStore.getState().setTokens(accessToken, newRefreshToken || refreshToken);
-      return accessToken;
-    }
-    return null;
+    return true;
   } catch (error) {
-    console.error("Рефреш не вдався на рівні мережі:", error);
-    return null;
+    console.error("Рефреш сесії не вдався:", error);
+    return false;
+  }
+};
+
+const logoutUser = async (): Promise<void> => {
+  try {
+    await axiosInstance.post(ApiEndpoint.LOGOUT);
+  } catch (error) {
+    console.error("Не вдалося виконати вихід на сервері:", error);
+  } finally {
+    useAuthStore.getState().clearSession();
+    useUserStore.getState().clearUser();
   }
 };
 
@@ -100,8 +106,9 @@ const login = async (data: LoginRequest): Promise<LoginResponse> => {
 };
 
 const handleAuthError = () => {
-  const { logout } = useAuthStore.getState();
-  logout();
+  const { clearSession } = useAuthStore.getState();
+  clearSession();
+  useUserStore.getState().clearUser();
 };
 
 const getUserProfile = async (): Promise<IUserItem> => {
@@ -114,14 +121,15 @@ const getUserProfile = async (): Promise<IUserItem> => {
 };
 
 export {
-  handleAuthError, 
-  login, 
-  verifyPhoneLogin, 
-  verifyPhoneNumber, 
-  useRegister, 
+  handleAuthError,
+  login,
+  verifyPhoneLogin,
+  verifyPhoneNumber,
+  useRegister,
   refreshAccessToken,
   registerUser,
-  getUserProfile
+  getUserProfile,
+  logoutUser
 }
 
 

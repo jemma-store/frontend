@@ -15,6 +15,8 @@ const ApiEndpoint = {
   USER_VERIFY: '/api/users/register/verify',
   USER_VERIFY_LOGIN: '/api/users/login/verify',
   SIGNIN: '/api/users/login',
+  LOGOUT: '/api/users/logout',
+  REFRESH: '/api/auth/refresh',
   BRANDS: '/api/brands',
   CATEGORIES: '/api/categories',
   COLLECTIONS: '/api/collections',

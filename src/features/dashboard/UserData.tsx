@@ -10,13 +10,11 @@ import {
 } from '@/components/ui';
 import { useUserStore } from '@/store/useUserStore';
 import { updateUser } from '@/services/userService';
-import { useAuthStore } from '@/store/useAuthStore';
 import { useWindowWidth } from '@/lib/hooks/useWindowWidth';
 
 export const UserData = () => {
   const user = useUserStore((state) => state.currentUser);
   const setUser = useUserStore((state) => state.setUser);
-  const token = useAuthStore((state) => state.accessToken);
 
   const [editMain, setEditMain] = useState(false);
   const [editAdditional, setEditAdditional] = useState(false);
@@ -75,7 +73,7 @@ export const UserData = () => {
   const handleSave = async () => {
     setIsLoading(true);
     try {
-      const updatedUser = await updateUser(formData, token);
+      const updatedUser = await updateUser(formData);
       setUser(updatedUser);
       setEditMain(false);
       setEditAdditional(false);

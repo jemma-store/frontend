@@ -4,8 +4,7 @@ import { sidebarMenu } from "../constants/sidebar"
 import { useCatalogStore } from "@/store";
 import { BreadCrumbs } from "@/components/BreadCrumbs";
 import { LeaveButton } from "@/components/ui/LeaveButton";
-import { useAuthStore } from "@/store";
-import { useUserStore } from "@/store";
+import { logoutUser } from "@/services/authService";
 
 const breadcrumbDictionary: Record<string, string> = {
     "admin": "Дешборд",
@@ -21,8 +20,6 @@ export const AdminLayout = () => {
     const { pathname } = useLocation();
     const contentRef = useRef<HTMLDivElement>(null);
     const currentPage = useCatalogStore((state) => state.page);
-    const logout = useAuthStore(state => state.logout)
-    const clearUser = useUserStore((state) => state.clearUser)
     const navigate = useNavigate()
 
     useEffect(() => {
@@ -54,9 +51,8 @@ export const AdminLayout = () => {
         }
     });
 
-    const handleLogout = () => {
-        logout();
-        clearUser();
+    const handleLogout = async () => {
+        await logoutUser();
         navigate("/");
     }
 
