@@ -11,9 +11,8 @@ const getAllUsers = async (): Promise<IUserItem[]> => {
   return data;
 };
 
-const getUserByToken = async (token: string): Promise<IUserItem> => {
+const getUserByToken = async (): Promise<IUserItem> => {
   const data = await request({
-    headers: { Authorization: `Bearer ${token}` },
     url: ApiEndpoint.USER,
     method: HttpMethod.GET,
   });
@@ -22,11 +21,9 @@ const getUserByToken = async (token: string): Promise<IUserItem> => {
 };
 
 const updateUser = async (
-  data: Partial<IUserItem>,
-  token: string | null
+  data: Partial<IUserItem>
 ): Promise<IUserItem> => {
   const response = await request({
-    headers: { Authorization: `Bearer ${token}` },
     url: ApiEndpoint.USER_UPDATE,
     method: HttpMethod.PUT,
     data: data,
@@ -37,11 +34,9 @@ const updateUser = async (
 
 const updateUserId = async (
   userId: number,
-  data: Partial<IUserItem>,
-  token: string
+  data: Partial<IUserItem>
 ): Promise<IUserItem> => {
   const response = await request({
-    headers: { Authorization: `Bearer ${token}` },
     url: `${ApiEndpoint.USER_UPDATE_ID}/${userId}`,
     method: HttpMethod.PUT,
     data: data,

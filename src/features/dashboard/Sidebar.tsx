@@ -3,25 +3,19 @@ import { NavLink, useNavigate, useLocation } from 'react-router-dom';
 import { AppRoute } from '@/enums';
 import { menuItems } from '@/mock/menuItems';
 import { UserContacts } from './UserContacts';
-import { useAuthStore } from '@/store/useAuthStore';
-import { useUserStore } from '@/store';
+import { logoutUser } from '@/services/authService';
 import { useWindowWidth } from '@/lib/hooks/useWindowWidth';
 
 export const Sidebar = () => {
 
   const navigate = useNavigate();
   const {isMobile} = useWindowWidth();
-  const logout = useAuthStore((state) => state.logout);
   const {pathname} = useLocation();
-  const clearUser = useUserStore((state) => state.clearUser)
 
   const linkClass = 'flex gap-5 md:gap-2 p-0 w-full items-center transition-all duration-200';
 
-  const handleLogout = () => {
-      console.log("1. Натиснуто кнопку виходу");
-      logout();
-      clearUser();
-      console.log("2. Стор очищено, робимо navigate");
+  const handleLogout = async () => {
+      await logoutUser();
       navigate(AppRoute.ROOT);
   };
 

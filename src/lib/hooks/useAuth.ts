@@ -115,9 +115,9 @@ const useAuth = (): Return => {
   const [state, dispatch] = useReducer(reducer, INITIAL_STATE);
   const navigate = useNavigate();
 
-  const handleSuccessfulAuth = async (token: string, refreshToken: string) => {
+  const handleSuccessfulAuth = async () => {
     useModalStore.getState().close();
-    useAuthStore.getState().setTokens(token, refreshToken);
+    useAuthStore.getState().setAuthenticated();
 
     try {
       const response = await axiosInstance.get('/api/users/token');
@@ -151,7 +151,7 @@ const useAuth = (): Return => {
     const res = await verifyPhoneNumber(code, token);
 
      if (res) {
-      await handleSuccessfulAuth(res.token, res.refresh_token);
+      await handleSuccessfulAuth();
       }
 
     dispatch({ type: AuthAction.RESET_FORM })
@@ -168,11 +168,11 @@ const useAuth = (): Return => {
       const res = await verifyPhoneLogin(code, token);
 
     if (res) {
-      await handleSuccessfulAuth(res.token, res.refresh_token);
+      await handleSuccessfulAuth();
       }
 
     dispatch({ type: AuthAction.RESET_FORM })
-    
+
     }catch(error) {
       const errorMessage = (error as Error).message;
       useNotificationStore.getState().setNotification(errorMessage, "error")
