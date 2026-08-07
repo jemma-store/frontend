@@ -1,6 +1,7 @@
 import { Reducer, useReducer } from 'react';
 import { useNavigate } from 'react-router-dom';
 import axiosInstance from '@/api/axiosInstance';
+import { setCsrfToken } from '@/utils/csrf';
 import { AppRoute, AuthAction } from '@/enums';
 import { LoginRequest, RegisterRequest, VerifyRequest } from '@/types/auth';
 import { login, registerUser, verifyPhoneLogin, verifyPhoneNumber } from '@/services/authService';
@@ -122,6 +123,8 @@ const useAuth = (): Return => {
     try {
       const response = await axiosInstance.get('/api/users/token');
       const userRole = response.data?.role;
+
+      setCsrfToken(response.data?.csrfToken);
 
       if (userRole === 'ADMIN') {
         navigate('/admin/dashboard'); 

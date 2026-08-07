@@ -21,6 +21,7 @@ export const ProductsPage = () => {
     const [isSearching, setIsSearching] = useState(false); 
     const [isModalOpen, setIsModalOpen] = useState(false);
     const [productToDelete, setProductToDelete] = useState<IProductItem | null>(null);
+    const [isDeleting, setIsDeleting] = useState(false);
     const currentPage = useCatalogStore((item) => item.page)
 
     const openDeleteModal = (product : IProductItem) => {
@@ -34,7 +35,8 @@ export const ProductsPage = () => {
     }
 
     const handleConfirmDelete = async () => {
-    if(productToDelete) {
+    if(productToDelete && !isDeleting) {
+        setIsDeleting(true);
         try{
             await deleteProductByIdService(productToDelete.id);
             console.log("deleting: ", productToDelete.id);
@@ -49,6 +51,8 @@ export const ProductsPage = () => {
 
         } catch (error){
             console.error(error);
+        } finally {
+            setIsDeleting(false);
         }
     }
 }
@@ -166,6 +170,7 @@ export const ProductsPage = () => {
                     title={`Ви впевнені, що хочете видалити товар ${productToDelete?.name}`}
                     confirmText="Видалити"
                     cancelText="Скасувати"
+                    isLoading={isDeleting}
                 />
         )}
     </div>

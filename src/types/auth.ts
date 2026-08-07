@@ -14,6 +14,7 @@ interface VerifyRequest {
 interface VerifyResponse {
   token: string;
   refresh_token: string;
+  csrfToken?: string;
 }
 
 interface LoginRequest {

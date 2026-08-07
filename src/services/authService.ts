@@ -6,12 +6,12 @@ import axiosInstance from '@/api/axiosInstance';
 import { useAuthStore } from '@/store/useAuthStore';
 import { useUserStore } from '@/store/useUserStore';
 import { ApiEndpoint, HttpMethod } from '@/enums';
-import { getCsrfHeader } from '@/utils/csrf';
+import { getCsrfHeader, setCsrfToken } from '@/utils/csrf';
 import { RegisterRequest, RegisterResponse, VerifyResponse, VerifyRequest, LoginResponse, LoginRequest, IUserItem } from '@/types/';
 
 const refreshAccessToken = async (): Promise<boolean> => {
   try {
-    await axios({
+    const response = await axios({
       method: 'post',
       url: `${import.meta.env.VITE_API_URL}${ApiEndpoint.REFRESH}`,
       data: {},
@@ -22,6 +22,8 @@ const refreshAccessToken = async (): Promise<boolean> => {
         ...getCsrfHeader(),
       },
     });
+
+    setCsrfToken(response.data?.csrfToken);
 
     return true;
   } catch (error) {
@@ -36,6 +38,7 @@ const logoutUser = async (): Promise<void> => {
   } catch (error) {
     console.error("Не вдалося виконати вихід на сервері:", error);
   } finally {
+    setCsrfToken(null);
     useAuthStore.getState().clearSession();
     useUserStore.getState().clearUser();
   }
@@ -76,6 +79,8 @@ const verifyPhoneNumber = async (code: VerifyRequest, sessionToken : string | nu
     data: code,
   });
 
+  setCsrfToken(data.csrfToken);
+
   return data;
 };
 
@@ -91,6 +96,8 @@ const verifyPhoneLogin = async (code: VerifyRequest, sessionToken : string | nul
     method: HttpMethod.POST,
     data: code,
   });
+
+  setCsrfToken(data.csrfToken);
 
   return data;
 };
@@ -113,9 +120,11 @@ const handleAuthError = () => {
 
 const getUserProfile = async (): Promise<IUserItem> => {
   const data = await request<IUserItem>({
-    url: ApiEndpoint.USER, 
+    url: ApiEndpoint.USER,
     method: HttpMethod.GET,
   });
+
+  setCsrfToken(data.csrfToken);
 
   return data;
 };

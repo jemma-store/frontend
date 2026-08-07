@@ -23,4 +23,5 @@ export interface IUserItem {
   password?: string;
   orders?: IFullOrderDetails[];
   cart?: ICartItem[];
+  csrfToken?: string;
 }
