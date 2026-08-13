@@ -1,17 +1,19 @@
-import { FC, useState } from 'react';
-import type { IProductItem } from '@/types/product';
+import { FC } from 'react';
+import type { IProductItem, IProductVariant } from '@/types/';
 import { cn } from '@/lib/utils';
 import { InfoIcon,  } from '@/assets';
 
 
 interface MobileProductSwiperProps {
     product: IProductItem;
+    variants: IProductVariant[];
+    activeSize: number | null;
+    onSelectSize: (size: number) => void;
 }
 
-export const ProductMobilePriceDetails:FC<MobileProductSwiperProps> = ({product}) => {
+export const ProductMobilePriceDetails:FC<MobileProductSwiperProps> = ({product, variants, activeSize, onSelectSize}) => {
 
-     const [active, setActive] = useState(product.productSizes?.[0] ?? null);
-     const handleActive = (size: number) => setActive(size);
+     const showSizeSelector = variants.length > 1;
 
     return (
         <>
@@ -25,7 +27,7 @@ export const ProductMobilePriceDetails:FC<MobileProductSwiperProps> = ({product}
                 <h3 className="">{product?.price.normalPrice}&nbsp;грн</h3>
                 )}
             </div>
-              {product?.name === 'Ланцюжок' || product?.name === 'Каблучка' ? ( 
+              {showSizeSelector ? (
                 <div className="flex flex-col items-start gap-4 w-full">
                   <div className="flex items-center justify-between w-full">
                     <div className="">Оберіть Розмір</div>
@@ -41,17 +43,17 @@ export const ProductMobilePriceDetails:FC<MobileProductSwiperProps> = ({product}
                       </div>
                     </div>
                       <div className="flex items-center gap-3 w-full">
-                        {product.productSizes?.map((size) => (
+                        {variants.map((variant) => (
                           <button
-                            key={size}
+                            key={variant.id}
                             type="button"
                             className={cn(
                                 'btn w-[46px] h-[29px] py-1 px-2 border-[0.5px] hover:text-accent transition-all duration-300',
-                                active === size ? 'border-brown-dark' : 'border-transparent',
+                                activeSize === variant.size ? 'border-brown-dark' : 'border-transparent',
                             )}
-                            onClick={handleActive.bind(null, size)}
+                            onClick={() => onSelectSize(variant.size)}
                             >
-                          {size}
+                          {variant.size}
                         </button>
                       ))}
                     </div>

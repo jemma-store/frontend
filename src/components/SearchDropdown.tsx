@@ -105,7 +105,6 @@ export const SearchDropdown = ({ isOpen, onClose }: { isOpen: boolean; onClose: 
                 >
                   <div className="flex justify-between">
                     <span>{product.name}</span>
-                    <span className="text-gray-500 text-sm">{product.collectionName}</span>
                   </div>
                 </Link>
               ))

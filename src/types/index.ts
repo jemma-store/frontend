@@ -1,5 +1,12 @@
 export type { IProductItem } from './product';
 export type { IProducts } from './products';
+export type {
+  IProductModelImage,
+  IProductModelListItem,
+  IProductModelsPage,
+  IProductVariant,
+  IProductModelDetail,
+} from './productModel';
 export type { IReviewItem } from './review';
 export type { ICartItem } from './cart';
 export type { SliderProps } from './mainSlider';

@@ -38,8 +38,8 @@ export const OrderRow = ({order, index, total, showUserColumn} : OrderRowProps) 
     : `${order.orderDetails.firstName}, ${order.orderDetails.lastName }`
 
     const allNamesString = order.items
-        .map(item => item.product.name + " " + `"${item.product.collectionName}"`) 
-        .join(", "); 
+        .map(item => item.product.name)
+        .join(", ");
 
         const productsName = allNamesString.length > 25 
         ? allNamesString.slice(0, 25) + "..." 

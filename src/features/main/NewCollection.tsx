@@ -90,8 +90,7 @@ export const NewCollection = ({
 
             <CardFooter className="flex items-center justify-between">
               <div className="font-medium text-brown-dark">
-                <span>{firstProduct.name} </span>
-                <span className="text-grey">"{firstProduct.collectionName}"</span>
+                <span>{firstProduct.name}</span>
               </div>
 
               <div className="whitespace-nowrap xl:text-second text-mobile">

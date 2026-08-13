@@ -1,6 +1,14 @@
 import { request } from "@/api/requestService";
 import { ApiEndpoint, HttpMethod } from "@/enums";
-import { IProductItem, IProducts, ISearchParams, IFilterParams } from "@/types/";
+import {
+  IProductItem,
+  IProducts,
+  ISearchParams,
+  IFilterParams,
+  IProductModelsPage,
+  IProductModelListItem,
+  IProductModelDetail,
+} from "@/types/";
 
 const getAllProducts = async (
   filters: IFilterParams, 
@@ -122,6 +130,36 @@ const getSearchProducts = async (
   });
 };
 
+const getProductModelsPage = async (page: number): Promise<IProductModelsPage> => {
+  return await request<IProductModelsPage>({
+    url: ApiEndpoint.PRODUCT_MODELS,
+    method: HttpMethod.GET,
+    params: { page },
+  });
+};
+
+const getAllProductModels = async (): Promise<IProductModelListItem[]> => {
+  const all: IProductModelListItem[] = [];
+  let page = 0;
+
+  while (true) {
+    const res = await getProductModelsPage(page);
+    all.push(...res.content);
+
+    if (page + 1 >= res.page.totalPages) break;
+    page += 1;
+  }
+
+  return all;
+};
+
+const getProductModelBySku = async (modelSku: string): Promise<IProductModelDetail> => {
+  return await request<IProductModelDetail>({
+    url: `${ApiEndpoint.PRODUCT_MODEL}/${modelSku}`,
+    method: HttpMethod.GET,
+  });
+};
+
 export {
   getAllProducts,
   fetchProductById,
@@ -129,4 +167,7 @@ export {
   deleteProductById,
   getSortedProducts,
   getSearchProducts,
+  getProductModelsPage,
+  getAllProductModels,
+  getProductModelBySku,
 }

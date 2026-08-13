@@ -1,9 +1,8 @@
-import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import cn from 'classnames';
 
 import { AppRoute } from '@/enums';
-import { IProductItem } from '@/types/';
+import { IProductItem, IProductVariant } from '@/types/';
 import { useProductStore } from '@/store';
 import { useSmartCart } from '@/lib/hooks/useSmartCart';
 import {
@@ -16,16 +15,21 @@ import {
 import { FavoriteFilledIcon, FavoriteIcon, InfoIcon, ScalesIcon } from '@/assets';
 import { useWindowWidth } from '@/lib/hooks/useWindowWidth';
 
-export const Info = ({ product }: { product: IProductItem }) => {
+interface InfoProps {
+  product: IProductItem;
+  variants: IProductVariant[];
+  activeSize: number | null;
+  onSelectSize: (size: number) => void;
+}
+
+export const Info = ({ product, variants, activeSize, onSelectSize }: InfoProps) => {
   const {isDesktop, isTablet} = useWindowWidth();
-  const [active, setActive] = useState(product.productSizes?.[0] ?? null);
   const { addToCart } = useSmartCart();
   const setFavorites = useProductStore((state) => state.setFavorites);
   const favorites = useProductStore((state) => state.favorites);
 
   const isFavorite = favorites.includes(product.id);
-
-  const handleActive = (size: number) => setActive(size);
+  const showSizeSelector = variants.length > 1;
 
   const handleBuy = ({ product }: { product: IProductItem }) => {
     addToCart(product);
@@ -41,7 +45,7 @@ export const Info = ({ product }: { product: IProductItem }) => {
           <div className="flex flex-col items-start gap-1 relative self-stretch w-full">
            <div className="flex items-center justify-between relative self-stretch w-full">
             <h3 className="">
-              {product?.name}&nbsp;&quot;{product?.collectionName}&quot;
+              {product?.name}
             </h3>
 
             <div className="flex items-center gap-4">
@@ -61,7 +65,7 @@ export const Info = ({ product }: { product: IProductItem }) => {
 
           <div className="self-stretch font-medium text-grey">Артикул: {product.sku}</div>
 
-          {product?.name === 'Ланцюжок' || product?.name === 'Каблучка' ? ( 
+          {showSizeSelector ? (
           <div className="flex flex-col items-start gap-4 w-full">
             <div className="flex items-center justify-between w-full">
               <div className="">Розмір</div>
@@ -78,17 +82,17 @@ export const Info = ({ product }: { product: IProductItem }) => {
               </div>
             </div>
             <div className="flex items-center gap-3 w-full">
-              {product.productSizes?.map((size) => (
+              {variants.map((variant) => (
                 <button
-                  key={size}
+                  key={variant.id}
                   type="button"
                   className={cn(
                     'btn w-[46px] h-[29px] py-1 px-2 border-[0.5px] hover:text-accent transition-all duration-300',
-                    active === size ? 'border-brown-dark' : 'border-transparent',
+                    activeSize === variant.size ? 'border-brown-dark' : 'border-transparent',
                   )}
-                  onClick={handleActive.bind(null, size)}
+                  onClick={() => onSelectSize(variant.size)}
                 >
-                  {size}
+                  {variant.size}
                 </button>
               ))}
             </div>

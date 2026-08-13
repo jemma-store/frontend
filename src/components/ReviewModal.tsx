@@ -101,7 +101,6 @@ export const ReviewModal = ({
               />
               <div className="flex md:justify-start md:items-center gap-1">
                   <span className="font-medium">{items?.[0]?.product.name}</span>
-                  <span className="text-gray-600">"{items?.[0]?.product.collectionName}"</span>
               </div>
           </div>
 

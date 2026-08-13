@@ -18,16 +18,14 @@ import { FilterIcon } from '@/assets';
 export const materials = ['Біле золото', 'Жовте золото', 'Срібло', 'Платина'];
 
 export const Filters = () => {
-  const products = useProductStore((state) => state.products);
+  const modelsView = useProductStore((state) => state.modelsView);
   const {
     sortBy,
     selectedCategories,
     selectedCollections,
-    selectedMaterials,
     priceRange,
     categories,
     collections,
-    setSelectedMaterials,
     setPriceRange,
     setPage,
   } = useCatalogStore();
@@ -36,18 +34,6 @@ export const Filters = () => {
   const [localPriceRange, setLocalPriceRange] = useState<[number, number]>(priceRange);
   const [inputPriceMin, setInputPriceMin] = useState<string>(priceRange[0].toString());
   const [inputPriceMax, setInputPriceMax] = useState<string>(priceRange[1].toString());
-
-  const handleCheckboxChange = (
-    value: string,
-    selected: string[],
-    setSelected: (val: string[]) => void,
-  ) => {
-    const updated = selected.includes(value)
-      ? selected.filter((v) => v !== value)
-      : [...selected, value];
-    setSelected(updated);
-    setPage(1);
-  };
 
   const handlePriceInputChange = () => {
     const min = parseInt(inputPriceMin, 10);
@@ -111,15 +97,15 @@ export const Filters = () => {
         </div>
 
         <p className="hidden text-grey lg:block">
-          Знайдено <span className="min-w-5">{products.page.totalElements}</span>{' '}
-          <span>{declension(products.page.totalElements, ['товар', 'товари', 'товарів'])}</span>
+          Знайдено <span className="min-w-5">{modelsView.page.totalElements}</span>{' '}
+          <span>{declension(modelsView.page.totalElements, ['товар', 'товари', 'товарів'])}</span>
         </p>
       </div>
 
       <Accordion
         type="multiple"
-        className="w-full flex flex-col gap-8 hidden xl:block" 
-        defaultValue={['categories', 'collections', 'material', 'price']}
+        className="w-full flex flex-col gap-8 hidden xl:block"
+        defaultValue={['categories', 'collections', 'price']}
       >
         <AccordionItem value="categories" className="border-none">
           <AccordionTrigger className="p-0 hover:no-underline mb-5 mr-5 justify-between">
@@ -167,27 +153,8 @@ export const Filters = () => {
           </AccordionContent>
         </AccordionItem>
 
-        <AccordionItem value="material" className="border-none">
-          <AccordionTrigger className="p-0 hover:no-underline mb-5 mr-5 justify-between">
-            <span className="">Матеріал</span>
-          </AccordionTrigger>
-
-          <AccordionContent>
-            <div className="flex flex-col w-full items-start gap-3">
-              {materials.map((material) => (
-                <label key={material} className="flex items-center gap-2 cursor-pointer">
-                  <Checkbox
-                    checked={selectedMaterials.includes(material)}
-                    onCheckedChange={() =>
-                      handleCheckboxChange(material, selectedMaterials, setSelectedMaterials)
-                    }
-                  />
-                  {material}
-                </label>
-              ))}
-            </div>
-          </AccordionContent>
-        </AccordionItem>
+        {/* Матеріал тимчасово прихований: GET /api/products/models ще не віддає
+            матеріал на рівні списку моделей, фільтрувати нема з чим. */}
 
         <AccordionItem value="price" className="border-none">
           <AccordionTrigger className="p-0 hover:no-underline mb-5 mr-5 justify-between">

@@ -127,7 +127,6 @@ export const CompareProductsPage = () => {
             </div>
             <div className='flex flex-col'>
               <span>{item.name}</span>
-              <span>"{item.collectionName}"</span>
               <span className='text-button'>{item.price.normalPrice} грн</span>
             </div>
           </section>
@@ -148,7 +147,6 @@ export const CompareProductsPage = () => {
             </div>
             <div className='flex flex-col'>
               <span>{item.name}</span>
-              <span>"{item.collectionName}"</span>
               <span className='text-button'>{item.price.normalPrice} грн</span>
             </div>
           </section>
@@ -169,7 +167,6 @@ export const CompareProductsPage = () => {
             </div>
             <div className='flex flex-col'>
               <span>{item.name}</span>
-              <span>"{item.collectionName}"</span>
               <span className='text-button'>{item.price.normalPrice} грн</span>
             </div>
           </section>
@@ -190,7 +187,6 @@ export const CompareProductsPage = () => {
             </div>
             <div className='flex flex-col'>
               <span>{item.name}</span>
-              <span>"{item.collectionName}"</span>
               <span className='text-button'>{item.price.normalPrice} грн</span>
             </div>
           </section>
@@ -215,7 +211,6 @@ export const CompareProductsPage = () => {
             </div>
             <div className='flex flex-col'>
               <span>{item.name}</span>
-              <span>"{item.collectionName}"</span>
               <span className='text-button'>{item.price.normalPrice} грн</span>
             </div>
           </section>

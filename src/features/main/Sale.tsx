@@ -112,8 +112,7 @@ export const Sale = ({
 
               <CardFooter className="flex items-center justify-between">
                 <div className="font-medium text-brown-dark">
-                  <span className="">{lastProduct.name} </span>
-                  <span className="text-grey">{lastProduct.collectionName}</span>
+                  <span className="">{lastProduct.name}</span>
                 </div>
 
                 <div className="flex flex-col items-end gap-1 xl:text-second text-mobile">

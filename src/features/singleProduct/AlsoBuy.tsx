@@ -33,11 +33,6 @@ export const AlsoBuy = ({ id }: { id: number }) => {
                         {product.name}
                       </span>
                     </div>
-                    <div className="flex items-center justify-center gap-2">
-                      <span className="text-grey whitespace-nowrap">
-                        &quot;{product.collectionName}&quot;
-                      </span>
-                    </div>
                   </div>
                   <span className="text-brown-dark whitespace-nowrap">
                     {product.price.normalPrice}&nbsp;грн

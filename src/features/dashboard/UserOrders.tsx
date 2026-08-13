@@ -82,7 +82,6 @@ export const UserOrders = () => {
               <div className="flex gap-1 py-1 md:justify-between lg:py-2">
                 <div className="flex gap-1">
                   <span>{orderItems.product.name}</span>
-                  <span>"{orderItems.product.collectionName}"</span>
                 </div>
                 {!isMobile ? (
                   <span className="text-button text-[16px]">

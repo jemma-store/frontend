@@ -182,7 +182,7 @@ return (
             {order.items.map((item) => (
                 <div className='grid grid-cols-4 mb-2.5' key={item.id}>
                     <span>{item.product.sku}</span>
-                    <span className='pl-10'>{item.product.name} "{item.product.collectionName}"</span>
+                    <span className='pl-10'>{item.product.name}</span>
                     <span className='text-center'>{totalItemsCount}</span>
                     <span className='text-end pr-[23px]'>₴ {item.product.price.normalPrice}</span>
                 </div>

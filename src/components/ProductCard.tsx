@@ -93,7 +93,7 @@ export const ProductCard = ({
         </div>
 
         <Link
-          to={AppRoute.PRODUCT.replace(':id', product.id.toString())
+          to={AppRoute.PRODUCT.replace(':id', product.sku.split('-')[0])
             .replace(':category', product.categoryName)
             .replace(':collection', product.collectionName)
             .replace(':title', `${product.name}`)}
@@ -108,10 +108,7 @@ export const ProductCard = ({
         <CardFooter className="items-center justify-between ">
 
           <div className="flex justify-between font-medium text-brown-dark ">
-            <span>{product.name.split(' ')[0]} </span>
-
-            <span className="text-grey">{`"${product.collectionName}"`}</span>
-
+            <span>{product.name}</span>
           </div>
 
           <div className="text-right lg:text-text text-mobile text-brown-dark">

@@ -14,7 +14,7 @@ return (
     <>
      <div className="flex items-center justify-between relative self-stretch w-full">
         <h3 className="">
-            {product?.name}&nbsp;&quot;{product?.collectionName}&quot;
+            {product?.name}
         </h3>
             <div className="flex items-center gap-4">
              

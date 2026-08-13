@@ -54,7 +54,7 @@ export const AdminProductCard = ({product, onDeleteCard} : AdminProductCardProps
                 <div className="flex flex-col pl-5 gap-4">
                     <span className="text-[#727272] text-[12px]">Артикул : {product.sku}</span>
                     <div>
-                        <span>{product.name}</span> <span className="text-[#727272]">"{product.collectionName}"</span>
+                        <span>{product.name}</span>
                     </div>
                     <span>{product?.price?.normalPrice} грн</span>
                 </div>

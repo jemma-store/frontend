@@ -11,15 +11,13 @@ import { Sort } from '@/features/products/Sort';
 import { Filters } from '@/features/products/Filters';
 import { useShallow } from 'zustand/react/shallow';
 
-const PAGE_SIZE = 12;
-
 export const PageLayout = () => {
-  const { products, allProducts, loading, isNew, error } = useProductStore();
+  const { modelsView, loading, error, isNew } = useProductStore();
   const { setTotalPages } = useCatalogStore();
   const { isTablet } = useWindowWidth();
-  const fetchProducts = useProductStore((state) => state.fetchProducts);
+  const fetchProductModels = useProductStore((state) => state.fetchProductModels);
 
-const filters = useCatalogStore(useShallow((state) => ({ 
+const filters = useCatalogStore(useShallow((state) => ({
         page: state.page,
         sortBy: state.sortBy,
         selectedCategories: state.selectedCategories,
@@ -28,28 +26,20 @@ const filters = useCatalogStore(useShallow((state) => ({
         priceRange: state.priceRange,
    })));
 
-  const newProducts = isNew
-    ? allProducts.content.filter((product) => product.isNew)
-    : products.content;
+  const catalogItems = modelsView.content;
 
   useEffect(() => {
-    const total = isNew ? newProducts.length : products.page.totalElements;
-    setTotalPages(Math.max(1, Math.ceil(total / PAGE_SIZE)));
-  }, [isNew, newProducts.length, products.page.totalElements, setTotalPages]);
+    setTotalPages(modelsView.page.totalPages);
+  }, [modelsView.page.totalPages, setTotalPages]);
 
   useEffect(() => {
-    const controller = new AbortController();
-    const signal = controller.signal;
+    fetchProductModels();
+  }, [fetchProductModels, filters, isNew])
 
-    fetchProducts(signal)
-
-    return () => {
-      controller.abort();
-    };
-  }, [fetchProducts, filters])
-
-  if (loading) return <Loader />;
+  if (loading && catalogItems.length === 0) return <Loader />;
   if (error) return <div className="text-center py-20 text-error">{error}</div>;
+
+  const isEmpty = !loading && catalogItems.length === 0;
 
   return (
     <>
@@ -65,26 +55,26 @@ const filters = useCatalogStore(useShallow((state) => ({
               <Sort/>
             </div>
             <div className='w-full'>
-            {newProducts.length > 0 ? (
-              <Catalog data={newProducts} /> 
-               ) : (
-                <div>Products not found</div>
+            {isEmpty ? (
+                <div>Товарів не знайдено</div>
+            ) : (
+              <Catalog data={catalogItems} loading={loading} page={modelsView.page} />
             )}
             </div>
           </div>) : (
-          <div className='flex flex-col lg:grid lg:grid-cols-[0.2fr_1fr] gap-4'> 
+          <div className='flex flex-col lg:grid lg:grid-cols-[0.2fr_1fr] gap-4'>
             <div className="w-full lg:block">
               <Filters/>
             </div>
-              <div className="w-full flex flex-col gap-4"> 
+              <div className="w-full flex flex-col gap-4">
                 <Sort/>
-                {newProducts.length > 0 ? (
-                  <Catalog data={newProducts} /> 
-                    ) : (
-                        <div>Products not found</div>
-                    )}
+                {isEmpty ? (
+                    <div>Товарів не знайдено</div>
+                ) : (
+                  <Catalog data={catalogItems} loading={loading} page={modelsView.page} />
+                )}
               </div>
-          </div> 
+          </div>
           )}
       </div>
     </>

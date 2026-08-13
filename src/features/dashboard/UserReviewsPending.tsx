@@ -21,7 +21,7 @@ export const UserReviewsPending = () => {
                     </div>
                     <div className='flex flex-col gap-y-13 md:gap-y-0 md:justify-between pl-4 md:pl-0'>
                         <span className='md:text-end text-[16px] leading-[130%]'>
-                            {item.product.name} "{item.product.collectionName}"
+                            {item.product.name}
                         </span>
                          <button 
                             onClick={() => handleOpenModal(item)}

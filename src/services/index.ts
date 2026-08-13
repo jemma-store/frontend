@@ -24,6 +24,9 @@ export {
   deleteProductById,
   getSortedProducts,
   getSearchProducts,
+  getProductModelsPage,
+  getAllProductModels,
+  getProductModelBySku,
 } from './productService';
 
 export {

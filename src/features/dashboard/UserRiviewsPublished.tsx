@@ -24,7 +24,7 @@ export const UserReviewsPublished = () => {
                 <div className='flex justify-between'>
                     <div className='flex gap-5'>
                         <img className='w-21 h-29 object-cover' src={item.product.images[0].url} alt="" />
-                        <span>{item.product.name} "{item.product.collectionName}"</span>
+                        <span>{item.product.name}</span>
                     </div>
                     {isMobile ? (
                         null

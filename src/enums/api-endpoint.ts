@@ -2,6 +2,8 @@ const ApiEndpoint = {
   PRODUCTS: '/api/products',
   PRODUCTS_SORTED: '/api/products/sorted',
   PRODUCTS_SEARCH: '/api/products/search',
+  PRODUCT_MODELS: '/api/products/models',
+  PRODUCT_MODEL: '/api/products/model',
   ORDERS: '/api/orders',
   ORDER_BY_ID: (id: string) => `/api/orders/id/${id}`,
   FORGOT_PASSWORD: '/api/resetPassword',

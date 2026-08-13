@@ -62,7 +62,7 @@ export const CardCheckout: FC<ICardCheckout> = ({ item, quantity }) => {
           <div className="flex lg:flex-col justify-between md:pt-5 lg:pt-0 lg:pl-5">
 
             <div className='flex justify-between w-full'>
-               <span className="text-[16px]">{item.name} "{item?.collectionName}"</span>
+               <span className="text-[16px]">{item.name}</span>
               <Button
                 variant="ghost"
                 className="p-0 pt-0 items-start"
